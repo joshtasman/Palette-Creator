@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour Palette Tool | Villa Paint</title>
+<meta name="description" content="Pick a Benjamin Moore or Sherwin-Williams colour and get six colours that work with it, from Villa Paint in Greater Victoria, BC.">
+<link rel="preload" href="assets/fonts/nunito-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/nunito-sans-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="assets/img/logo.png" width="300" height="57" alt="Villa Paint">
+    <h1>Colour Palette Tool</h1>
+    <p>Pick a paint colour and get six colours that work with it.</p>
+  </header>
+
+  <div class="layout">
+      <section class="card pick">
+        <p class="step">1 &middot; Choose a colour</p>
+        <div class="brand-toggle" role="group" aria-label="Paint brand">
+          <button type="button" data-brand="bm" aria-pressed="true">Benjamin Moore</button>
+          <button type="button" data-brand="sw" aria-pressed="false">Sherwin-Williams</button>
+        </div>
+        <label class="field" for="q">Search by colour name or number</label>
+        <div class="search">
+          <input id="q" type="search" autocomplete="off" placeholder="e.g. Tofino Sunset or CC-156" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+          <div id="results" class="results" role="listbox"></div>
+        </div>
+        <div id="chosen" class="chosen" aria-live="polite"></div>
+
+        <p class="step" style="margin-top:22px">2 &middot; Choose a colour scheme</p>
+        <select id="scheme" aria-label="Colour scheme">
+          <option value="monochromatic">Monochromatic</option>
+          <option value="analogous">Analogous</option>
+          <option value="complementary" selected>Complementary</option>
+          <option value="split">Split-Complementary</option>
+          <option value="triadic">Triadic</option>
+        </select>
+
+        <label class="field" for="title">Palette title (optional)</label>
+        <input id="title" type="text" maxlength="40" placeholder="Uses the colour name if left blank">
+      </section>
+
+      <section class="card tune">
+        <p class="step">3 &middot; Fine-tune the palette</p>
+        <ul id="swatches" class="swatches"><li class="noresult" style="padding:0">Choose a colour to see its palette.</li></ul>
+      </section>
+
+    <div class="preview-col">
+      <div class="preview">
+        <div class="canvas-box">
+          <canvas id="cv" width="1080" height="1920" aria-label="Palette preview"></canvas>
+          <div id="ph" class="placeholder">Your palette will appear here.</div>
+        </div>
+        <button id="dl" class="btn-primary" type="button" disabled>Download JPEG</button>
+        <div id="savebox" class="savebox" hidden></div>
+        <p class="note">Colours on screen are approximate. Always check a physical sample before you paint.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>Questions about colour? <a href="mailto:info@villapaint.ca">info@villapaint.ca</a></footer>
+</div>
+
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/templates.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

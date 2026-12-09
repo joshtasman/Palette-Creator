@@ -1,0 +1,25 @@
+<!--
+  Villa Paint Colour Palette Tool: embed code for Squarespace
+  1. Replace YOUR-GITHUB-USERNAME in the iframe src with your GitHub username.
+     (If you renamed the repository, change villa-paint-palette too.)
+  2. In Squarespace, edit the page, add a Code block, paste everything below this comment, and save.
+  Needs a Squarespace plan that allows iframes and JavaScript in Code blocks (Core or higher).
+-->
+<iframe
+  id="villa-palette-tool"
+  src="https://YOUR-GITHUB-USERNAME.github.io/villa-paint-palette/"
+  title="Villa Paint Colour Palette Tool"
+  allow="web-share; clipboard-write"
+  style="display:block; width:100%; height:1500px; border:0; overflow:hidden;"
+  scrolling="no"></iframe>
+<script>
+  (function () {
+    var frame = document.getElementById('villa-palette-tool');
+    var toolOrigin = new URL(frame.src).origin;
+    // The tool reports its height so the iframe grows and shrinks with it (no inner scrollbar)
+    window.addEventListener('message', function (e) {
+      if (e.origin !== toolOrigin || !e.data || e.data.type !== 'villa-palette:height') return;
+      frame.style.height = e.data.height + 'px';
+    });
+  })();
+</script>
