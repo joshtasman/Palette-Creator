@@ -108,11 +108,17 @@
           { L: near1, C: Cacc, h: wrap(h0 + 30), tag: 'Analogous' },
           { L: near2, C: Cacc, h: wrap(h0 - 30), tag: 'Analogous' },
         ];
-      case 'complementary':
+      case 'complementary': {
+        // Two colours from the opposite side of the wheel: one soft and near the chosen colour's
+        // value, one clearly deeper (or lighter, for dark colours), with a slight hue shift between them
+        const hc = wrap(h0 + 180);
+        const soft = L0 >= 0.55 ? clamp(L0 + 0.03, 0.3, 0.86) : clamp(L0 + 0.24, 0.3, 0.86);
+        const deep = L0 >= 0.55 ? clamp(Math.min(L0, 0.86) - 0.22, 0.3, 0.7) : clamp(L0 + 0.04, 0.28, 0.6);
         return [
-          { L: L0 < 0.5 ? up(0.08) : down(0.08), C: base._C * 1.05, h: h0, tag: 'Deeper shade' },
-          { L: near2, C: Cacc, h: wrap(h0 + 180), tag: 'Complementary' },
+          { L: soft, C: clamp(C0 * 0.7, 0.03, 0.11), h: wrap(hc - 8), tag: L0 >= 0.55 ? 'Complementary, soft' : 'Complementary, light' },
+          { L: deep, C: clamp(C0 * 1.0, 0.04, 0.14), h: wrap(hc + 8), tag: 'Complementary, deep' },
         ];
+      }
       case 'split':
         return [
           { L: near1, C: Cacc, h: wrap(h0 + 150), tag: 'Split-complementary' },
@@ -155,11 +161,14 @@
 
   const TOO_CLOSE = 0.03; // two paints closer than this look like the same colour
 
-  function rank(paints, slot, exclude) {
+  const SCHEME_APART = 0.08; // the two scheme colours should never look like near-twins
+
+  function rank(paints, slot, exclude, schemePicks) {
     const scored = [];
     for (const p of paints) {
       if (exclude.some((e) => e === p || labDist(e, p) < TOO_CLOSE)) continue;
-      const penalty = slot.ok(p) ? 0 : 1; // prefer paints that meet the slot's limits
+      let penalty = slot.ok(p) ? 0 : 1; // prefer paints that meet the slot's limits
+      if (slot.role === 'scheme' && schemePicks && schemePicks.some((q) => labDist(q, p) < SCHEME_APART)) penalty += 0.5;
       scored.push({ p, s: dist(p, slot.target, slot.w) + penalty });
     }
     scored.sort((a, b) => a.s - b.s);
@@ -176,7 +185,8 @@
     const order = [5, 4, 0, 2, 1, 3];
     const picks = new Array(slots.length);
     for (const i of order) {
-      const best = rank(paints, slots[i], used)[0];
+      const schemePicks = picks.filter((q, j) => q && slots[j].role === 'scheme');
+      const best = rank(paints, slots[i], used, schemePicks)[0];
       picks[i] = best ? best.p : null;
       if (best) used.push(best.p);
     }
@@ -188,8 +198,9 @@
   function alternatives(paints, base, palette, index, n) {
     const slot = palette[index].slot;
     const others = [base].concat(palette.filter((_, i) => i !== index).map((x) => x.paint).filter(Boolean));
+    const schemePicks = palette.filter((x, i) => i !== index && x.slot.role === 'scheme').map((x) => x.paint);
     const current = palette[index].paint;
-    return rank(paints, slot, others).filter((x) => x.p !== current).slice(0, n || 8).map((x) => x.p);
+    return rank(paints, slot, others, schemePicks).filter((x) => x.p !== current).slice(0, n || 8).map((x) => x.p);
   }
 
   const api = { hexToOklab, lrv, analyse, buildPalette, alternatives, SCHEMES, undertone, neutralHue };
