@@ -40,7 +40,10 @@
     paint._lab = [L, a, b];
     paint._C = Math.hypot(a, b);
     paint._hue = wrap(Math.atan2(b, a) / DEG);
-    paint._lrv = lrv(paint.h);
+    // Official LRV from the colour list when there is one (e.g. Benjamin Moore's published value),
+    // otherwise estimated from the on-screen colour (this matches Sherwin-Williams' published LRVs)
+    const official = typeof paint.lrv === 'number' ? paint.lrv : parseFloat(paint.lrv);
+    paint._lrv = isFinite(official) && official >= 0 && official <= 100 ? Math.round(official) : lrv(paint.h);
     return paint;
   }
 
@@ -172,9 +175,13 @@
 
   const SCHEME_APART = 0.08; // the two scheme colours should never look like near-twins
 
+  // No suggested colour may be brighter than this LRV (Villa Paint rule: whites at LRV 87 or below)
+  const MAX_LRV = 87;
+
   function rank(paints, slot, exclude, schemePicks) {
     const scored = [];
     for (const p of paints) {
+      if (p._lrv > MAX_LRV) continue;
       if (exclude.some((e) => e === p || labDist(e, p) < TOO_CLOSE)) continue;
       const pref = slot.preferred ? slot.preferred.indexOf(p) : -1;
       if (pref >= 0) { scored.push({ p, s: -10 + pref * 0.01 }); continue; } // a recommended pairing always comes first
@@ -229,7 +236,7 @@
     return rank(paints, slot, others, schemePicks).filter((x) => x.p !== current).slice(0, n || 8).map((x) => x.p);
   }
 
-  const api = { hexToOklab, lrv, analyse, buildPalette, alternatives, SCHEMES, undertone, neutralHue };
+  const api = { MAX_LRV, hexToOklab, lrv, analyse, buildPalette, alternatives, SCHEMES, undertone, neutralHue };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PaletteEngine = api;
 })(this);

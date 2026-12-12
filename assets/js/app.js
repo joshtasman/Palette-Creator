@@ -46,10 +46,11 @@
       const rows = parseCSV(text);
       const head = rows.shift().map((h) => h.trim().toLowerCase());
       const col = (re) => head.findIndex((h) => re.test(h));
-      const iN = col(/name/), iC = col(/^code|number/), iH = col(/hex/), iA = col(/alternate/);
+      const iN = col(/name/), iC = col(/^code|number/), iH = col(/hex/), iA = col(/alternate/), iL = col(/^lrv/);
       PAINTS[b] = rows.filter((r) => r[iN] && /^#?[0-9a-f]{6}$/i.test((r[iH] || '').trim())).map((r) => {
         const hex = r[iH].trim().toUpperCase();
         const p = { n: r[iN].trim(), c: String(r[iC] || '').trim(), h: hex[0] === '#' ? hex : '#' + hex, a: iA >= 0 ? (r[iA] || '').trim() : '', b };
+        if (iL >= 0 && String(r[iL] || '').trim() !== '') p.lrv = parseFloat(r[iL]);
         p._search = (p.n + ' ' + p.c + ' ' + p.a).toLowerCase();
         p._codes = [p.c].concat(p.a ? p.a.split(/,\s*/) : []).map(norm);
         return E.analyse(p);
@@ -244,7 +245,24 @@
   // ---------- start ----------
   const ph = document.getElementById('ph');
   ph.textContent = 'Loading colours…';
-  Promise.all([loadBrand('bm'), loadBrand('sw')]).then(() => {
+  // Recommended whites for each colour (from the 3palette tool's pairings). Optional: if the file
+  // is missing, the off-white falls back to the warm-white rule.
+  function loadRecommendedWhites() {
+    return fetch('data/recommended-whites.csv', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '')).then((text) => {
+      if (!text) return;
+      const rows = parseCSV(text); rows.shift();
+      const brandKey = { 'benjamin moore': 'bm', 'sherwin-williams': 'sw' };
+      const index = { bm: {}, sw: {} };
+      for (const b of ['bm', 'sw']) for (const p of PAINTS[b]) index[b][p.c] = p;
+      for (const r of rows) {
+        const b = brandKey[(r[0] || '').trim().toLowerCase()];
+        const p = b && index[b][(r[1] || '').trim()];
+        if (p) p._recWhites = (r[3] || '').split('|').map((x) => x.trim()).filter(Boolean);
+      }
+    }).catch(() => {});
+  }
+
+  Promise.all([loadBrand('bm'), loadBrand('sw')]).then(loadRecommendedWhites).then(() => {
     ph.textContent = 'Your palette will appear here.';
     // Start with an example so the page never looks empty
     const start = PAINTS.bm.find((p) => p.c === 'CC-156') || PAINTS.bm[0];
