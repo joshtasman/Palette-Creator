@@ -15,7 +15,7 @@ It is a plain static website: no server, no build step, no outside services.
 | `assets/css/app.css` | Styles for the page |
 | `assets/img/` | Villa Paint logo |
 | `assets/fonts/` | Nunito Sans, a free stand-in for Avenir Next on devices that don't have it (SIL Open Font License) |
-| `data/benjamin-moore.csv` | Benjamin Moore colours (3,883) |
+| `data/benjamin-moore.csv` | Benjamin Moore colours (3,883), with Benjamin Moore's published LRV in the `LRV` column |
 | `data/sherwin-williams.csv` | Sherwin-Williams colours (1,526) |
 | `data/recommended-whites.csv` | The recommended white(s) for each colour, used for the off-white |
 | `squarespace-embed.html` | The code to paste into Squarespace |
@@ -41,6 +41,12 @@ The CSV files have the same columns as your spreadsheets: `Colour name`, `Code`,
 1. In Excel, open your updated list and use **File → Save As → CSV UTF-8** (keeps accents such as é).
 2. Rename it `benjamin-moore.csv` or `sherwin-williams.csv`.
 3. On GitHub, open the `data` folder, click **Add file → Upload files**, drop the file in and commit. It replaces the old one, and the live tool picks it up within a few minutes.
+
+## LRV
+
+- **Benjamin Moore:** the LRV shown and used is Benjamin Moore's published value from the `LRV` column of `data/benjamin-moore.csv` (collected with the bm-lrv-kit). Colours with no value there are estimated from their on-screen colour.
+- **Sherwin-Williams:** calculated from each colour's official RGB values, which matches Sherwin-Williams' published LRVs.
+- **Rule:** no suggested colour has an LRV above 87. The limit is `MAX_LRV` near the middle of `assets/js/engine.js`.
 
 ## Where the off-white comes from
 
