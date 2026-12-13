@@ -59,7 +59,7 @@
   }
 
   const BRAND_COLOURS = { title: '#525A62', text: '#6B7177', rust: '#8A4A38', grey: '#606569', light: '#9AA0A5' };
-  const state = { brand: 'bm', base: null, scheme: 'complementary', palette: [] };
+  const state = { brand: 'bm', base: null, scheme: 'monochromatic', palette: [] };
 
   // ---------- assets ----------
   const logoImg = new Image(); logoImg.src = 'assets/img/logo.png';
@@ -267,7 +267,7 @@
   Promise.all([loadBrand('bm'), loadBrand('sw')]).then(loadRecommendedPairings).then(() => {
     ph.textContent = 'Your palette will appear here.';
     // Start with an example so the page never looks empty
-    const start = PAINTS.bm.find((p) => p.c === 'CC-156') || PAINTS.bm[0];
+    const start = PAINTS.bm.find((p) => p.c === 'HC-114') || PAINTS.bm[0]; // Saybrook Sage
     if (start) choose(start);
   }).catch((err) => {
     ph.textContent = 'The colour lists could not be loaded. Please refresh the page.';
