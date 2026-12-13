@@ -1,4 +1,4 @@
-# Villa Paint Colour Palette Tool
+# Villa Paint Colour Companion
 
 Pick a Benjamin Moore or Sherwin-Williams colour and get six colours that work with it: two from a colour scheme (monochromatic, analogous, complementary or split-complementary), a light and a mid neutral, a charcoal and an off-white. The neutrals, charcoal and off-white match the chosen colour's warm or cool undertone. Every palette downloads as a branded 1080 × 1920 JPEG sized for phones.
 
