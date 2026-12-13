@@ -59,7 +59,7 @@
   }
 
   const BRAND_COLOURS = { title: '#525A62', text: '#6B7177', rust: '#8A4A38', grey: '#606569', light: '#9AA0A5' };
-  const state = { brand: 'bm', base: null, scheme: 'complementary', palette: [], title: '' };
+  const state = { brand: 'bm', base: null, scheme: 'complementary', palette: [] };
 
   // ---------- assets ----------
   const logoImg = new Image(); logoImg.src = 'assets/img/logo.png';
@@ -135,8 +135,6 @@
   // ---------- palette ----------
   const schemeSel = document.getElementById('scheme');
   schemeSel.addEventListener('change', () => { state.scheme = schemeSel.value; rebuild(); });
-  const titleIn = document.getElementById('title');
-  titleIn.addEventListener('input', () => { state.title = titleIn.value; draw(); });
 
   function rebuild() {
     if (!state.base) return;
@@ -188,7 +186,7 @@
         base: state.base,
         palette: state.palette,
         logo: logoImg,
-        title: (state.title || state.base.n).trim(),
+        title: state.base.n,
         scheme: E.SCHEMES[state.scheme],
         brand: BRANDS[state.base.b],
       });
@@ -201,7 +199,7 @@
   // (iPhones only open the share sheet if it follows the tap immediately).
   let file = null, fileToken = 0;
   function fileName() {
-    const title = (state.title || state.base.n).replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim() || 'Palette';
+    const title = state.base.n.replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim() || 'Palette';
     return `Villa Paint - ${title} - ${E.SCHEMES[state.scheme]}.jpg`;
   }
   function prepareFile() {
