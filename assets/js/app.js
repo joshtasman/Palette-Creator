@@ -245,8 +245,8 @@
   ph.textContent = 'Loading colours…';
   // Recommended whites for each colour (from the 3palette tool's pairings). Optional: if the file
   // is missing, the off-white falls back to the warm-white rule.
-  function loadRecommendedWhites() {
-    return fetch('data/recommended-whites.csv', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '')).then((text) => {
+  function loadRecommended(file, prop) {
+    return fetch(file, { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '')).then((text) => {
       if (!text) return;
       const rows = parseCSV(text); rows.shift();
       const brandKey = { 'benjamin moore': 'bm', 'sherwin-williams': 'sw' };
@@ -255,12 +255,16 @@
       for (const r of rows) {
         const b = brandKey[(r[0] || '').trim().toLowerCase()];
         const p = b && index[b][(r[1] || '').trim()];
-        if (p) p._recWhites = (r[3] || '').split('|').map((x) => x.trim()).filter(Boolean);
+        if (p) p[prop] = (r[3] || '').split('|').map((x) => x.trim()).filter(Boolean);
       }
     }).catch(() => {});
   }
+  const loadRecommendedPairings = () => Promise.all([
+    loadRecommended('data/recommended-whites.csv', '_recWhites'),
+    loadRecommended('data/recommended-darks.csv', '_recDarks'),
+  ]);
 
-  Promise.all([loadBrand('bm'), loadBrand('sw')]).then(loadRecommendedWhites).then(() => {
+  Promise.all([loadBrand('bm'), loadBrand('sw')]).then(loadRecommendedPairings).then(() => {
     ph.textContent = 'Your palette will appear here.';
     // Start with an example so the page never looks empty
     const start = PAINTS.bm.find((p) => p.c === 'CC-156') || PAINTS.bm[0];

@@ -142,6 +142,10 @@
     const coolFamily = base._hue >= 115 && base._hue <= 300 && base._C >= 0.012;
     // Whites recommended for this colour (Benjamin Moore's own Color Combinations, or Villa Paint's
     // Sherwin-Williams pairings from the 3palette tool), in the order they're listed
+    // Hue for the charcoal: mostly the colour's own hue, nudged a little toward the neutral axis
+    const charcoalHue = (() => { let d = wrap(nh - base._hue); if (d > 180) d -= 360; return wrap(base._hue + d * 0.25); })();
+    const recommendedDarks = (base._recDarks || []).map((c) => byCode && byCode[c])
+      .filter((p) => p && analyse(p) && p._lrv >= 5 && p._lrv <= 14 && p._C < 0.03);
     const recommendedWhites = (base._recWhites || []).map((c) => byCode && byCode[c]).filter(Boolean);
     // Mid-tone greens and blues: a soft, creamy white like Gray Mist. Deep ones: a slightly brighter
     // warm white for contrast. Pale ones: in between. Everything else: a clean, creamy warm white.
@@ -162,8 +166,12 @@
       { role: 'scheme', label: st[1].tag, target: st[1], w: accentW, ok: (p) => hueDiff(p._hue, st[1].h) < 28 && p._C > 0.02 },
       { role: 'neutral', label: 'Mid neutral', target: { L: midL, C: 0.02, h: nh }, w: neutralW,
         ok: (p) => sameTone(p) && p._C < 0.045 && p._lab[0] > 0.5 && p._lab[0] < 0.76 },
-      { role: 'charcoal', label: 'Charcoal', target: { L: 0.32, C: 0.01, h: nh }, w: neutralW,
-        ok: (p) => sameTone(p) && p._C < 0.025 && p._lab[0] > 0.2 && p._lab[0] < 0.42 },
+      // Charcoal / off-black: a complex near-neutral dark between LRV 5 and 14 rather than a flat black.
+      // A dark from the colour's recommended pairings comes first; otherwise one that follows the
+      // colour's own undertone, a touch lighter for deeper colours.
+      { role: 'charcoal', label: 'Charcoal', target: { L: L0 > 0.75 ? 0.41 : L0 > 0.45 ? 0.44 : 0.47, C: 0.014, h: charcoalHue }, w: neutralW,
+        preferred: recommendedDarks,
+        ok: (p) => (p._C < 0.007 || hueDiff(p._hue, charcoalHue) < 50) && p._lrv >= 5 && p._lrv <= 14 && p._C < 0.022 },
       // Off-white: always a warm white based on ochre, yellow or brown, never pink, violet or cool.
       // Greens and blues get a softer, creamier white in the spirit of Gray Mist (CC-80).
       { role: 'offwhite', label: 'Off-white', target: offWhiteTarget, w: neutralW, preferred: recommendedWhites,

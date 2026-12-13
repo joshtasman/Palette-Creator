@@ -18,6 +18,7 @@ It is a plain static website: no server, no build step, no outside services.
 | `data/benjamin-moore.csv` | Benjamin Moore colours (3,883), with Benjamin Moore's published LRV in the `LRV` column |
 | `data/sherwin-williams.csv` | Sherwin-Williams colours (1,526) |
 | `data/recommended-whites.csv` | The recommended white(s) for each colour, used for the off-white |
+| `data/recommended-darks.csv` | The recommended dark(s) for each colour, used for the charcoal |
 | `squarespace-embed.html` | The code to paste into Squarespace |
 
 ## 1. Put it on GitHub Pages
@@ -56,6 +57,10 @@ The off-white (bottom right) is taken from the whites recommended for the chosen
 - **Sherwin-Williams:** Villa Paint's suggested pairings from the 3palette tool, which are not Sherwin-Williams' own (1,476 colours have one).
 
 The first recommended white is used, and any others come first when you tap Swap. Colours with no recommended white fall back to a warm white based on ochre, yellow or brown. To change a colour's white, edit its row in `data/recommended-whites.csv` (separate several whites with `|`).
+
+## Where the charcoal comes from
+
+The charcoal is a complex, near-neutral dark between LRV 5 and 14, rather than a flat black. If the chosen colour's recommended pairings (from the 3palette tool) include a dark in that range, it is used first. Otherwise the tool picks a dark that follows the chosen colour's own undertone. To change a colour's dark, edit its row in `data/recommended-darks.csv`.
 
 ## Changing the wording on the JPEG
 
