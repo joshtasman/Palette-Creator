@@ -229,9 +229,10 @@
       if (best) used.push(best.p);
     }
     slots.forEach((slot, i) => result.push({ slot, paint: picks[i] }));
-    // Complementary: the two complementary colours (and the light neutral between them) go on the
-    // bottom row, with the mid neutral, charcoal and off-white on top
-    if (scheme === 'complementary') return [3, 4, 5, 0, 1, 2].map((i) => result[i]);
+    // Complementary, analogous and split-complementary: the two scheme colours (the most saturated,
+    // with the light neutral between them) go on the bottom row; mid neutral, charcoal and off-white on top.
+    // Monochromatic keeps its scheme colours on the top row.
+    if (scheme !== 'monochromatic') return [3, 4, 5, 0, 1, 2].map((i) => result[i]);
     return result;
   }
 
