@@ -45,7 +45,6 @@
     ctx.font = f(weight, minSize);
     return { lines: [text], size: minSize };
   }
-  const meta = (p) => `${p.c.toUpperCase()}   ·   LRV ${p._lrv}`;
 
   function header(ctx, d) {
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
@@ -56,12 +55,12 @@
     ctx.strokeStyle = RULE; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(M, top); ctx.lineTo(W - M, top); ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = INK; ctx.font = f(600, 30);
-    ctx.fillText('info@villapaint.ca', W / 2, top + 56);
-    ctx.fillStyle = GREY; ctx.font = f(400, 22);
-    ctx.fillText('Painting, staining, wallpapering & cabinet refinishing across Greater Victoria, BC', W / 2, top + 96, W - 2 * M);
-    ctx.fillStyle = LIGHT; ctx.font = f(400, 17);
-    ctx.fillText('Colours are approximate. Always view a physical sample before painting.', W / 2, top + 132);
+    // Large enough to read on a phone
+    ctx.fillStyle = INK; ctx.font = f(600, 46);
+    ctx.fillText('info@villapaint.ca', W / 2, top + 70);
+    ctx.fillStyle = GREY; ctx.font = f(400, 31);
+    ctx.fillText('Colours are approximate.', W / 2, top + 122);
+    ctx.fillText('Always view a physical sample before painting.', W / 2, top + 162);
   }
 
   function circle(ctx, hex, cx, cy, d) {
@@ -77,19 +76,24 @@
     const base = d.base;
     const gap = 36, cw = (W - 2 * M - 2 * gap) / 3; // column width
     const D = 272;                                     // every circle the same size
+    const SMALL = 31;                                  // codes, LRVs, brand and footer note: readable on a phone
     ctx.textBaseline = 'alphabetic';
 
     // Chosen colour, centred, with its name underneath
-    const heroCy = 252 + D / 2;
+    const heroCy = 232 + D / 2;
     circle(ctx, base.h, W / 2, heroCy, D);
     ctx.textAlign = 'center'; ctx.fillStyle = INK;
     fit(ctx, d.title, 600, 64, 38, W - 2 * M);
-    ctx.fillText(d.title, W / 2, heroCy + D / 2 + 100);
-    ctx.fillStyle = GREY; ctx.font = f(500, 24);
-    spaced(ctx, `${d.brand.toUpperCase()}   ·   ${meta(base)}`, W / 2, heroCy + D / 2 + 150, 2.5, 'center');
+    ctx.fillText(d.title, W / 2, heroCy + D / 2 + 92);
+    ctx.fillStyle = GREY; ctx.font = f(500, SMALL);
+    const brandLine = `${d.brand.toUpperCase()}  ·  ${base.c.toUpperCase()}  ·  LRV ${base._lrv}`;
+    let sp = 2;
+    while (sp > 0 && ctx.measureText(brandLine).width + sp * brandLine.length > W - 2 * M) sp -= 0.5;
+    if (ctx.measureText(brandLine).width > W - 2 * M) fit(ctx, brandLine, 500, SMALL, 22, W - 2 * M);
+    spaced(ctx, brandLine, W / 2, heroCy + D / 2 + 146, sp, 'center');
 
     // Section label between two rules
-    const secY = heroCy + D / 2 + 262;
+    const secY = heroCy + D / 2 + 236;
     ctx.fillStyle = INK; ctx.font = f(600, 25);
     const lab = `${d.scheme.toUpperCase()} PALETTE`;
     const lw = spaced(ctx, lab, W / 2, secY, 4, 'center');
@@ -99,21 +103,25 @@
     ctx.moveTo(W / 2 + lw / 2 + 28, secY - 9); ctx.lineTo(W - M, secY - 9);
     ctx.stroke();
 
-    // 3 x 2 grid of circles, names centred underneath
-    const gridTop = secY + 56, rowH = D + 190;
+    // 3 x 2 grid of circles: name, then code and LRV on their own lines
+    const gridTop = secY + 48, rowH = D + 172;
     d.palette.forEach((x, i) => {
       const p = x.paint, c = i % 3, r = Math.floor(i / 3);
       const cx = M + c * (cw + gap) + cw / 2, cy = gridTop + r * rowH + D / 2;
       circle(ctx, p.h, cx, cy, D);
       const nm = wrap2(ctx, p.n, 600, 30, 23, cw);
       ctx.fillStyle = INK; ctx.textAlign = 'center';
-      let ty = cy + D / 2 + 50;
+      let ty = cy + D / 2 + 48;
       nm.lines.forEach((ln) => { ctx.font = f(600, nm.size); ctx.fillText(ln, cx, ty); ty += nm.size * 1.18; });
-      ctx.fillStyle = GREY; ctx.font = f(500, 20);
-      spaced(ctx, meta(p), cx, ty + 2, 1.5, 'center');
+      // code and LRV on one line: 26 px fits every code in both lists
+      ctx.fillStyle = GREY;
+      const codeLine = `${p.c.toUpperCase()}  ·  LRV ${p._lrv}`;
+      fit(ctx, codeLine, 500, 26, 20, cw - 8);
+      spaced(ctx, codeLine, cx, ty + 6, 1, 'center');
     });
-    footer(ctx, d, H - 168);
+    footer(ctx, d, H - 212);
   }
+
 
   root.VillaTemplates = { gallery, W, H, FONT };
 })(this);
