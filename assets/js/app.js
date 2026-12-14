@@ -120,7 +120,8 @@
     document.querySelectorAll('.brand-toggle button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     q.placeholder = state.brand === 'bm' ? 'e.g. Tofino Sunset or CC-156' : 'e.g. Agreeable Gray or 7029';
     q.value = ''; results.classList.remove('open');
-    q.focus();
+    // Put the cursor in the search box on computers only; on phones that would pop up the keyboard
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) q.focus();
   }));
 
   function showChosen(p) {
