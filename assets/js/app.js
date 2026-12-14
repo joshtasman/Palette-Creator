@@ -123,12 +123,15 @@
     q.focus();
   }));
 
-  function choose(p) {
-    state.base = p; state.brand = p.b;
-    q.value = ''; results.classList.remove('open'); q.setAttribute('aria-expanded', 'false');
+  function showChosen(p) {
     const chosen = document.getElementById('chosen');
     chosen.innerHTML = `<span class="dot" style="background:${p.h}"></span><span><span class="nm">${esc(p.n)}</span><br><span class="cd">${BRANDS[p.b]} · ${esc(p.c)} · LRV ${p._lrv}</span></span>`;
     chosen.classList.add('show');
+  }
+  function choose(p) {
+    state.base = p; state.brand = p.b;
+    q.value = ''; results.classList.remove('open'); q.setAttribute('aria-expanded', 'false');
+    showChosen(p);
     rebuild();
   }
 
@@ -144,28 +147,45 @@
 
   const swatchList = document.getElementById('swatches');
   function renderSwatches() {
-    swatchList.innerHTML = state.palette.map((x, i) => {
+    const b = state.base;
+    // The chosen colour comes first, so you can browse colours similar to it
+    const baseRow = `<li class="swatch-row"><div class="swatch-main"><span class="dot" style="background:${b.h}"></span>` +
+      `<div class="swatch-info"><div class="role">Your colour</div><div class="nm">${esc(b.n)}</div><div class="cd">${esc(b.c)} · LRV ${b._lrv}</div></div>` +
+      `<button class="btn-ghost" type="button" data-swap="base" aria-expanded="false">Swap</button></div><div class="alts" id="altsbase"></div></li>`;
+    swatchList.innerHTML = baseRow + state.palette.map((x, i) => {
       const p = x.paint;
       return `<li class="swatch-row"><div class="swatch-main"><span class="dot" style="background:${p.h}"></span>` +
         `<div class="swatch-info"><div class="role">${esc(x.slot.label)}</div><div class="nm">${esc(p.n)}</div><div class="cd">${esc(p.c)} · LRV ${p._lrv}</div></div>` +
         `<button class="btn-ghost" type="button" data-swap="${i}" aria-expanded="false">Swap</button></div><div class="alts" id="alts${i}"></div></li>`;
     }).join('');
   }
+  // The closest-looking colours from the same brand
+  function similarTo(base, n) {
+    const d = (p) => Math.hypot(p._lab[0] - base._lab[0], p._lab[1] - base._lab[1], p._lab[2] - base._lab[2]);
+    return PAINTS[base.b].filter((p) => p !== base && p.h !== base.h).map((p) => [d(p), p]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
+  }
   swatchList.addEventListener('click', (e) => {
     const swap = e.target.closest('[data-swap]');
     if (swap) {
-      const i = +swap.dataset.swap, box = document.getElementById('alts' + i);
+      const i = swap.dataset.swap, box = document.getElementById('alts' + i);
       const open = swap.getAttribute('aria-expanded') === 'true';
       swatchList.querySelectorAll('[data-swap]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
       swatchList.querySelectorAll('.alts').forEach((a) => a.classList.remove('open'));
       if (!open) {
-        const alts = E.alternatives(PAINTS[state.base.b], state.base, state.palette, i, 8);
+        const alts = i === 'base' ? similarTo(state.base, 8) : E.alternatives(PAINTS[state.base.b], state.base, state.palette, +i, 8);
         box.innerHTML = alts.map((p) => `<button class="alt" type="button" data-pick="${i}" data-code="${esc(p.c)}"><span class="dot" style="background:${p.h}"></span><span class="nm">${esc(p.n)}</span><span class="cd">${esc(p.c)}</span></button>`).join('');
         box.classList.add('open'); swap.setAttribute('aria-expanded', 'true');
       }
       return;
     }
     const pick = e.target.closest('[data-pick]');
+    if (pick && pick.dataset.pick === 'base') {
+      // Swap only the main colour; the six colours already in the palette stay as they are
+      state.base = PAINTS[state.base.b].find((p) => p.c === pick.dataset.code);
+      showChosen(state.base);
+      renderSwatches(); draw();
+      return;
+    }
     if (pick) {
       const i = +pick.dataset.pick;
       state.palette[i].paint = PAINTS[state.base.b].find((p) => p.c === pick.dataset.code);
