@@ -53,13 +53,13 @@ input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgb
 .btn-ghost { border: 1px solid var(--line); background: #fff; color: var(--blue-dk); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; flex: none; }
 .btn-ghost:hover { border-color: var(--blue); }
 .btn-ghost[aria-expanded="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
-.alts { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.alts { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; margin-top: 12px; }
 .alts.open { display: grid; }
-.alt { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 6px; cursor: pointer; text-align: center; font: inherit; color: var(--ink); }
+.alt { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-width: 0; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 4px; cursor: pointer; text-align: center; font: inherit; color: var(--ink); }
 .alt:hover { border-color: var(--blue); }
-.alt .dot { width: 34px; height: 34px; margin: 0 auto 6px; display: block; }
-.alt .nm { font-size: 12px; line-height: 1.2; display: block; }
-.alt .cd { font-size: 11px; color: var(--muted); display: block; }
+.alt .dot { width: 34px; height: 34px; margin: 0 0 6px; display: block; flex: none; }
+.alt .nm { font-size: 12px; line-height: 1.2; display: block; max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
+.alt .cd { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; white-space: nowrap; }
 /* Keep the preview in view only on wide, tall screens, where it has its own column */
 @media (min-width: 861px) and (min-height: 860px) { .preview-col { position: sticky; top: 16px; } }
 .preview { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
@@ -80,3 +80,10 @@ footer a { color: var(--rust-dk); text-decoration: none; font-weight: 500; }
 /* When embedded in the Squarespace page */
 .framed, .framed body { background: transparent; }
 .framed .wrap { padding: 4px 4px 16px; }
+/* Swap options on phones: two wide columns, dot beside the name, so long names never break */
+@media (max-width: 560px) {
+  .alts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alt { flex-direction: row; align-items: center; gap: 10px; padding: 10px 10px; text-align: left; }
+  .alt .dot { width: 32px; height: 32px; margin: 0; }
+  .alt .txt { min-width: 0; }
+}

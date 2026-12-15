@@ -174,7 +174,7 @@
       swatchList.querySelectorAll('.alts').forEach((a) => a.classList.remove('open'));
       if (!open) {
         const alts = i === 'base' ? similarTo(state.base, 8) : E.alternatives(PAINTS[state.base.b], state.base, state.palette, +i, 8);
-        box.innerHTML = alts.map((p) => `<button class="alt" type="button" data-pick="${i}" data-code="${esc(p.c)}"><span class="dot" style="background:${p.h}"></span><span class="nm">${esc(p.n)}</span><span class="cd">${esc(p.c)}</span></button>`).join('');
+        box.innerHTML = alts.map((p) => `<button class="alt" type="button" data-pick="${i}" data-code="${esc(p.c)}"><span class="dot" style="background:${p.h}"></span><span class="txt"><span class="nm">${esc(p.n)}</span><span class="cd">${esc(p.c)}</span></span></button>`).join('');
         box.classList.add('open'); swap.setAttribute('aria-expanded', 'true');
       }
       return;
